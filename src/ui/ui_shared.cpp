@@ -3068,8 +3068,12 @@ inline constexpr int8_t DIRECTION_DOWN = -1;
 inline constexpr uint8_t SCROLL_SMALL  = 1;
 inline constexpr uint8_t SCROLL_BIG    = 3;
 
-static void drawScrollbarThumb(const rectDef_t &rect) {
-  if (Rect_ContainsPoint(&rect, DC->cursor.virtX, DC->cursor.virtY) || scrollInfo.draggingThumb) {
+static void drawScrollbarThumb(const rectDef_t &rect, const itemDef_t *item) {
+  // only the thumb that is being dragged, not every thumb on screen
+  const bool dragging = scrollInfo.draggingThumb && itemCapture == item;
+  const bool hovering = !scrollInfo.draggingThumb && Rect_ContainsPoint(&rect, DC->cursor.virtX, DC->cursor.virtY);
+
+  if (dragging || hovering) {
     DC->fillRect(rect.x, rect.y, rect.w, rect.h, scrollbarThumbHlColor);
     DC->drawRectFixed(rect.x, rect.y, rect.w, rect.h, 2, scrollBarThumbBorderHlColor);
   } else {
@@ -5615,7 +5619,7 @@ static void comboDrawScrollbar(itemDef_t *item, const rectDef_t *rect) {
   const float thumb     = getComboThumbPosition(item, rect);
   const float thumbSize = comboThumbSize(item);
   drawRect              = buildRect(x, thumb, SCROLLBAR_SIZE_COMBO, thumbSize);
-  drawScrollbarThumb(drawRect);
+  drawScrollbarThumb(drawRect, item);
 
   const float thumbMid = thumb + (thumbSize / 2.0f) - 1.0f;
 
@@ -5888,7 +5892,7 @@ static void Item_DrawScrollbar(itemDef_t *item, listBoxDef_t *listPtr, const boo
     }
 
     drawRect = buildRect(static_cast<float>(thumb), y + 1, thumbSize, SCROLLBAR_SIZE - 2);
-    ETJump::drawScrollbarThumb(drawRect);
+    ETJump::drawScrollbarThumb(drawRect, item);
 
     // grip handle
     // HACK: I don't understand why this isn't quite centered with this math,
@@ -5926,7 +5930,7 @@ static void Item_DrawScrollbar(itemDef_t *item, listBoxDef_t *listPtr, const boo
     }
 
     drawRect = buildRect(x + 1, static_cast<float>(thumb), SCROLLBAR_SIZE - 2, thumbSize);
-    ETJump::drawScrollbarThumb(drawRect);
+    ETJump::drawScrollbarThumb(drawRect, item);
 
     // grip handle
     // HACK: I don't understand why this isn't quite centered with this math,
