@@ -149,6 +149,8 @@ void TimerunV2::clientConnect(int clientNum, int userId) {
 }
 
 void TimerunV2::clientDisconnect(int clientNum) {
+  // other clients would keep showing the run for the next player in this slot
+  interrupt(clientNum);
   _players[clientNum] = nullptr;
 }
 
