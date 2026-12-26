@@ -35,6 +35,12 @@
 namespace ETJump {
 inline constexpr char DEFAULT_CUSTOM_COMMAND_FILE[] = "custom_commands.dat";
 
+// values that do not fit become 0, which is never a valid page or slot,
+// instead of wrapping around to one
+static uint8_t toPageOrSlot(const int32_t value) {
+  return value < 0 || value > UINT8_MAX ? 0 : static_cast<uint8_t>(value);
+}
+
 CustomCommandMenu::CustomCommandMenu(const std::shared_ptr<CvarUpdateHandler> &cvarUpdate,
                                      const std::shared_ptr<ClientCommandsHandler> &consoleCommands)
   : cvarUpdate(cvarUpdate), consoleCommands(consoleCommands) {
@@ -248,13 +254,13 @@ bool CustomCommandMenu::validateAddCommand(const CommandParser::Command &optComm
       case 3:
         name = optCommand.extraArgs[0];
         cmd  = optCommand.extraArgs[1];
-        page = static_cast<uint8_t>(Q_atoi(optCommand.extraArgs[2]));
+        page = toPageOrSlot(Q_atoi(optCommand.extraArgs[2]));
         break;
       default: // >= 4
         name = optCommand.extraArgs[0];
         cmd  = optCommand.extraArgs[1];
-        page = static_cast<uint8_t>(Q_atoi(optCommand.extraArgs[2]));
-        slot = static_cast<uint8_t>(Q_atoi(optCommand.extraArgs[3]));
+        page = toPageOrSlot(Q_atoi(optCommand.extraArgs[2]));
+        slot = toPageOrSlot(Q_atoi(optCommand.extraArgs[3]));
         break;
     }
   }
@@ -286,14 +292,14 @@ bool CustomCommandMenu::validateAddCommand(const CommandParser::Command &optComm
       // this will always return a valid page
       page = findFreePage();
     } else {
-      page = static_cast<uint8_t>(optPage.value().integer);
-
-      if (page.value() == 0 || page.value() > CUSTOM_COMMAND_MENU_MAX_PAGES) {
-        opFailedChatMsg();
-        CG_Printf("Parameter `page` out of range (1-5).\n");
-        return false;
-      }
+      page = toPageOrSlot(optPage.value().integer);
     }
+  }
+
+  if (page.value() == 0 || page.value() > CUSTOM_COMMAND_MENU_MAX_PAGES) {
+    opFailedChatMsg();
+    CG_Printf("Parameter `page` out of range (1-5).\n");
+    return false;
   }
 
   if (commands.find(page.value()) != commands.cend() && pageIsFull(page.value())) {
@@ -306,7 +312,7 @@ bool CustomCommandMenu::validateAddCommand(const CommandParser::Command &optComm
     if (!optSlot.has_value()) {
       slot = findFreeSlot(page.value());
     } else {
-      slot = static_cast<uint8_t>(optSlot.value().integer);
+      slot = toPageOrSlot(optSlot.value().integer);
     }
   }
 
