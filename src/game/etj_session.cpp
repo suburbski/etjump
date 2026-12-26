@@ -165,6 +165,11 @@ bool Session::GuidReceived(gentity_t *ent) {
   char hwidBuf[MAX_CVAR_VALUE_STRING];
   const std::string cleanName = StringUtils::sanitize(ent->client->pers.netname);
 
+  // a client authenticates once per connection, when the server asks for it
+  if (clients_[clientNum].user) {
+    return false;
+  }
+
   // Client sends 'AUTHENTICATE guid hwid'
   constexpr int ARGC = 3;
   if (argc != ARGC) {

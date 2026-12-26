@@ -385,8 +385,10 @@ qboolean OnClientCommand(gentity_t *ent) {
   auto command = StringUtils::toLowerCase((*argv)[0]);
 
   if (command == ETJump::Constants::Authentication::AUTHENTICATE) {
-    ETJump::session->GuidReceived(ent);
-    game.timerunV2->clientConnect(ClientNum(ent), ETJump::session->GetId(ClientNum(ent)));
+    if (ETJump::session->GuidReceived(ent)) {
+      game.timerunV2->clientConnect(ClientNum(ent), ETJump::session->GetId(ClientNum(ent)));
+    }
+
     return qtrue;
   }
 
