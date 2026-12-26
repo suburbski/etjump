@@ -312,11 +312,8 @@ void FuncStaticClient::syncToFireteamLeaderState(const int32_t clientNum, const 
       continue;
     }
 
-    if (EntityUtilsShared::funcStaticClientIsHidden(&ent->s, leaderNum)) {
-      turnOff(ent, clientNum);
-    } else {
-      turnOn(ent, clientNum);
-    }
+    ent->activator = g_entities + clientNum;
+    forceVisibility(ent, ent->activator, EntityUtilsShared::funcStaticClientIsHidden(&ent->s, leaderNum));
   }
 }
 
