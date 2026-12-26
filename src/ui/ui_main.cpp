@@ -4463,7 +4463,7 @@ void UI_RunMenuScript(const char **args) {
 
     if (!Q_stricmp(name, "setActiveChangelog")) {
       if (ui_currentChangelog.string[0] == '\0') {
-        trap_Cvar_Set("ui_currentChangelog", va(std::prev(uiInfo.changelogs.end())->first.c_str()));
+        trap_Cvar_Set("ui_currentChangelog", uiInfo.latestChangelog.c_str());
       }
 
       trap_Cvar_Update(&ui_currentChangelog);
