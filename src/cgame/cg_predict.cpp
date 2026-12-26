@@ -1487,7 +1487,7 @@ void CG_PredictPlayerState() {
     CG_TouchTriggerPrediction();
 
     // server fires weapons after touching triggers
-    ETJump::cgame.systems.portalPrediction->checkFire(previousPlayerState, *cg_pmove.ps, cg_pmove.cmd);
+    ETJump::cgame.systems.portalPrediction->checkFire(previousPlayerState, *cg_pmove.ps, cg_pmove.cmd, cg_pmove.oldcmd);
   }
 
   ETJump::cgame.utils.trace->resetIgnoredEntities();
