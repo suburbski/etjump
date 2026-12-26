@@ -311,7 +311,8 @@ void CustomMapVotes::deleteCustomvoteList(int clientNum, const std::string &name
     return;
   }
 
-  bool found = false;
+  const std::string sanitizedName = StringUtils::sanitize(name, true);
+  bool found                      = false;
 
   for (Json::ArrayIndex i = 0; i < root.size(); i++) {
     std::string listName;
@@ -320,7 +321,7 @@ void CustomMapVotes::deleteCustomvoteList(int clientNum, const std::string &name
       continue;
     }
 
-    if (listName == name) {
+    if (StringUtils::sanitize(listName, true) == sanitizedName) {
       Json::Value removed;
       root.removeIndex(i, &removed);
       found = true;
