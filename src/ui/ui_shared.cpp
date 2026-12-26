@@ -3406,6 +3406,16 @@ static void updateCacheCvar(const itemDef_t *item) {
     DC->setCVar(item->cvar, item->cacheCvarValue);
   }
 }
+
+// must be called whenever editing of a field starts, as the cache
+// is written back to the cvar when editing of the field ends
+static void initCacheCvar(const itemDef_t *item) {
+  if (item && item->cvar && item->cacheCvar && item->cacheCvarValue) {
+    char buf[MAX_CVAR_VALUE_STRING]{};
+    DC->getCVarString(item->cvar, buf, sizeof(buf));
+    Q_strncpyz(item->cacheCvarValue, buf, MAX_CVAR_VALUE_STRING);
+  }
+}
 } // namespace ETJump
 
 qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
@@ -3567,6 +3577,7 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 
         if (newItem && (newItem->type == ITEM_TYPE_EDITFIELD || newItem->type == ITEM_TYPE_NUMERICFIELD)) {
           g_editItem = newItem;
+          ETJump::initCacheCvar(newItem);
         }
       }
       // going down
@@ -3584,6 +3595,7 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 
         if (newItem && (newItem->type == ITEM_TYPE_EDITFIELD || newItem->type == ITEM_TYPE_NUMERICFIELD)) {
           g_editItem = newItem;
+          ETJump::initCacheCvar(newItem);
         }
       }
 
@@ -3594,6 +3606,7 @@ qboolean Item_TextField_HandleKey(itemDef_t *item, int key) {
 
         if (newItem && (newItem->type == ITEM_TYPE_EDITFIELD || newItem->type == ITEM_TYPE_NUMERICFIELD)) {
           g_editItem = newItem;
+          ETJump::initCacheCvar(newItem);
         }
       }
     }
@@ -4363,6 +4376,7 @@ void Menu_HandleKey(menuDef_t *menu, int key, qboolean down) {
           item->cursorPos = 0;
           g_editingField  = qtrue;
           g_editItem      = item;
+          ETJump::initCacheCvar(item);
         } else {
           Item_Action(item);
         }
@@ -4403,12 +4417,7 @@ void Menu_HandleKey(menuDef_t *menu, int key, qboolean down) {
             item->cursorPos = 0;
             g_editingField  = qtrue;
             g_editItem      = item;
-
-            if (item->cvar && item->cacheCvar && item->cacheCvarValue) {
-              char buf[MAX_CVAR_VALUE_STRING]{};
-              DC->getCVarString(item->cvar, buf, sizeof(buf));
-              Q_strncpyz(item->cacheCvarValue, buf, MAX_CVAR_VALUE_STRING);
-            }
+            ETJump::initCacheCvar(item);
           }
         } else if (item->type == ITEM_TYPE_COMBO) {
           if (Rect_ContainsPoint(&item->window.rect, cursorX, cursorY)) {
