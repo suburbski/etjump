@@ -1366,6 +1366,11 @@ int Database::ResetUsersWithLevel(int level) {
     it++;
   }
 
+  if (resetedUsersCount > 0) {
+    auto *op = new ResetUsersWithLevelOperation(level);
+    op->RunAndDeleteObject();
+  }
+
   return resetedUsersCount;
 }
 
