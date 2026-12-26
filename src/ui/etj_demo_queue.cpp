@@ -174,10 +174,12 @@ void DemoQueue::start() const {
   if (etj_demoQueueCurrent.string[0] != '\0') {
     uiInfo.uiDC.Print("Already playing back demo queue. Use ^3'demoQueue "
                       "restart' ^7to restart playback from the beginning.\n");
+    disableManualSkip();
     return;
   }
 
   if (!canStartPlayback()) {
+    disableManualSkip();
     return;
   }
 
