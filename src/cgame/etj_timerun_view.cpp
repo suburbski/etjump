@@ -330,6 +330,12 @@ int32_t TimerunView::getCheckpointComparisonTime(const int currentTime, const in
     return run.previousRecord >= 0 ? run.previousRecord : currentTime;
   }
 
+  // the completion time is compared against the record,
+  // even if the record run hit more checkpoints than this one
+  if (!run.running && currentCPIndex == run.numCheckpointsHit) {
+    return run.previousRecord;
+  }
+
   if (run.previousRecordCheckpoints[currentCPIndex] == TIMERUN_CHECKPOINT_NOT_SET) {
     return run.previousRecord;
   }
