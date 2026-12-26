@@ -433,6 +433,18 @@ void TimerunV2::checkRecord(Player *player) {
     result->clientNum          = clientNum;
     result->bestSegmentUpdates = std::move(bestSegmentUpdates);
 
+    // resolve most relevant season here, as '_activeSeasons' may be
+    // modified by the worker thread, which can result in the most
+    // relevant season being changed by the time we get to the callback
+    const auto *const mostRelevantSeason = getMostRelevantSeason();
+
+    if (mostRelevantSeason == nullptr) {
+      throw std::runtime_error(
+        "No active timerun season found while checking the record. Check the timerun database configuration.");
+    }
+
+    result->mostRelevantSeasonId = mostRelevantSeason->id;
+
     // go through old records and update any records we might have beaten
     for (const auto &[seasonId, isNewRecord] : isNewRecordForSeason) {
       if (!isNewRecord) {
@@ -463,7 +475,7 @@ void TimerunV2::checkRecord(Player *player) {
         // store the old record
         if (seasonId == Timerun::DEFAULT_SEASON_ID) {
           result->previousOverallRecord = topRecordIt->second;
-        } else {
+        } else if (seasonId == result->mostRelevantSeasonId) {
           result->previousSeasonalRecord = topRecordIt->second;
         }
 
@@ -488,18 +500,7 @@ void TimerunV2::checkRecord(Player *player) {
       result->playerPreviousOverallRecord = *playerPreviousOverallRecordIt->second;
     }
 
-    // resolve most relevant season here, as '_activeSeasons' may be
-    // modified by the worker thread, which can result in the most
-    // relevant season being changed by the time we get to the callback
-    const auto *const mostRelevantSeason = getMostRelevantSeason();
-
-    if (mostRelevantSeason == nullptr) {
-      throw std::runtime_error(
-        "No active timerun season found while checking the record. Check the timerun database configuration.");
-    }
-
-    result->mostRelevantSeasonId = mostRelevantSeason->id;
-    result->activeSeasons        = _activeSeasons;
+    result->activeSeasons = _activeSeasons;
 
     return result;
   };
@@ -611,6 +612,8 @@ void TimerunV2::checkRecord(Player *player) {
       if (seasonId == Timerun::DEFAULT_SEASON_ID || seasonId == checkRecordResult->mostRelevantSeasonId) {
         continue;
       }
+
+      diffString.clear();
 
       if (record.second.previousTime.has_value()) {
         diffString =
