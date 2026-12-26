@@ -55,6 +55,11 @@ void Motd::initialize() {
     return;
   }
 
+  if (!root.isObject()) {
+    logger->error("Failed to parse MOTD file '%s' - JSON root is not an object.", g_motdFile.string);
+    return;
+  }
+
   if (!JsonUtils::parseValue(chatMotd, root["chat_message"], &errors, "chat_message")) {
     logger->error(errors);
   }

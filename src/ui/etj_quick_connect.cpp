@@ -50,12 +50,24 @@ bool QuickConnect::parseServers() {
     return false;
   }
 
+  if (!root.isArray()) {
+    uiInfo.uiDC.Print(S_COLOR_YELLOW "%s: Failed to parse quick connect file:\nJSON root is not an array.\n", __func__);
+    return false;
+  }
+
   const int max = std::min(MAX_QUICKCONNECT_SERVERS, static_cast<int>(root.size()));
   servers.clear();
 
   for (int i = 0; i < max; i++) {
     QuickConnectServer server{};
     const Json::Value &current = root[i];
+
+    if (!current.isObject()) {
+      // + 1 for user-facing index
+      uiInfo.uiDC.Print(S_COLOR_YELLOW "%s: Failed to parse server #%i from quick connect file:\nnot an object.\n",
+                        __func__, i + 1);
+      continue;
+    }
 
     if (!JsonUtils::parseValue(server.serverName, current["serverName"], &err, "serverName") ||
         !JsonUtils::parseValue(server.ip, current["ip"], &err, "ip") ||
@@ -179,8 +191,14 @@ void QuickConnect::updateServerNames() const {
   }
 
   for (auto &server : root) {
+    std::string ip;
+
+    if (!server.isObject() || !JsonUtils::parseValue(ip, server["ip"])) {
+      continue;
+    }
+
     for (const auto &srv : servers) {
-      if (srv.ip == server["ip"].asString()) {
+      if (srv.ip == ip) {
         server["serverName"] = srv.serverName;
         break;
       }
@@ -256,6 +274,12 @@ void QuickConnect::addServer(const std::string &address, const std::string &pass
   // append to existing file if present
   if (FileSystem::exists(QUICKCONNECT_FILE)) {
     if (JsonUtils::readFile(QUICKCONNECT_FILE, root, &err)) {
+      if (!root.isNull() && !root.isArray()) {
+        uiInfo.uiDC.Print(S_COLOR_YELLOW "%s: Failed to parse quick connect file:\nJSON root is not an array.\n",
+                          __func__);
+        return;
+      }
+
       // this should already be taken care of by the button in UI,
       // but let's check so that we don't somehow end up with too many entires
       if (root.size() >= MAX_QUICKCONNECT_SERVERS) {
@@ -311,6 +335,13 @@ void QuickConnect::editServer() {
 
   if (!JsonUtils::readFile(QUICKCONNECT_FILE, root, &err)) {
     uiInfo.uiDC.Print(S_COLOR_YELLOW "%s: Failed to open quick connect file for reading:\n%s\n", __func__, err.c_str());
+    return;
+  }
+
+  if (!root.isArray() || !root.isValidIndex(selectedServer) || !root[selectedServer].isObject()) {
+    // + 1 for user-facing index
+    uiInfo.uiDC.Print(S_COLOR_YELLOW "%s: Failed to edit server - no server saved on slot '%i'\n", __func__,
+                      selectedServer + 1);
     return;
   }
 

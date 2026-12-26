@@ -212,14 +212,19 @@ void Tokens::loadTokens(const std::string &filepath) {
     return;
   }
 
-  const Json::Value eTokens = root["easyTokens"];
-  const Json::Value mTokens = root["mediumTokens"];
-  const Json::Value hTokens = root["hardTokens"];
-
   const auto printError = [&](const std::string &error) {
     logger->error("Could not load configuration from file '%s':", _filepath);
     logger->error(error);
   };
+
+  if (!root.isObject()) {
+    printError("JSON root is not an object.");
+    return;
+  }
+
+  const Json::Value eTokens = root["easyTokens"];
+  const Json::Value mTokens = root["mediumTokens"];
+  const Json::Value hTokens = root["hardTokens"];
 
   int idx = 0;
 
@@ -441,7 +446,12 @@ bool Tokens::saveTokens(const std::string &filepath) {
 }
 
 bool Tokens::Token::fromJson(const Json::Value &json) {
-  if (json["coordinates"].size() != 3) {
+  if (!json.isObject()) {
+    errors = "Token is not an object.";
+    return false;
+  }
+
+  if (!json["coordinates"].isArray() || json["coordinates"].size() != 3) {
     errors = "Coordinates array should have 3 items.";
     return false;
   }
