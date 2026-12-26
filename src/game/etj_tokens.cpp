@@ -142,6 +142,7 @@ std::pair<bool, std::string> Tokens::moveNearestToken(std::array<float, 3> coord
 
   nearestToken.token->coordinates = coordinates;
   G_SetOrigin(nearestToken.token->entity, coordinates.data());
+  trap_LinkEntity(nearestToken.token->entity);
 
   saveTokens(_filepath);
 
