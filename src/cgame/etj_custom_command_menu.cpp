@@ -579,8 +579,8 @@ void CustomCommandMenu::moveCommand(const std::vector<std::string> &args) {
     /moveCustomCommand <from-page> <from-slot> <to-page> <to-slot>)";
 
   const auto optCommand =
-    ConsoleCommands::getOptCommand("editCustomCommand",
-                                   CommandParser::CommandDefinition::create("editCustomCommand", desc)
+    ConsoleCommands::getOptCommand("moveCustomCommand",
+                                   CommandParser::CommandDefinition::create("moveCustomCommand", desc)
                                      .addOption("from-page", "fp", "Page to move a command from.",
                                                 CommandParser::OptionDefinition::Type::Integer, true, 0)
                                      .addOption("from-slot", "fs", "Slot at 'from-page' to move a command from.",
