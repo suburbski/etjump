@@ -3069,6 +3069,10 @@ void UI_Update(const char *name) {
   }
 }
 
+static bool UI_CustomvoteIndexValid() {
+  return uiInfo.customvoteIndex >= 0 && uiInfo.customvoteIndex < static_cast<int>(uiInfo.customVotes.size());
+}
+
 /*
 ==============
 UI_RunMenuScript
@@ -4435,7 +4439,7 @@ void UI_RunMenuScript(const char **args) {
     }
 
     if (!Q_stricmp(name, "voteCustomvote")) {
-      if (uiInfo.customvoteIndex < 0 || uiInfo.customvoteIndex > uiInfo.numCustomvotes) {
+      if (!UI_CustomvoteIndexValid()) {
         return;
       }
 
@@ -5401,8 +5405,16 @@ static int UI_FeederCount(const float feederID) {
 
       return uiInfo.numCustomvotes;
     case FEEDER_CUSTOMVOTES_MAPS_ONSERVER:
+      if (!UI_CustomvoteIndexValid()) {
+        return 0;
+      }
+
       return static_cast<int>(uiInfo.customVotes[uiInfo.customvoteIndex].mapsOnServer.size());
     case FEEDER_CUSTOMVOTES_MAPS_UNAVAILABLE:
+      if (!UI_CustomvoteIndexValid()) {
+        return 0;
+      }
+
       return static_cast<int>(uiInfo.customVotes[uiInfo.customvoteIndex].otherMaps.size());
     case FEEDER_CHANGELOG:
       return static_cast<int>(uiInfo.formattedChangelog.size());
@@ -5730,19 +5742,21 @@ const char *UI_FeederItemText(float feederID, int index, int column, qhandle_t *
   } else if (feederID == FEEDER_CUSTOMVOTES) {
     if (static_cast<int>(uiInfo.customVotes.size()) != uiInfo.numCustomvotes) {
       return "Loading...";
-    } else {
+    } else if (index >= 0 && index < static_cast<int>(uiInfo.customVotes.size())) {
       return uiInfo.customVotes[index].callvoteText.c_str();
     }
   } else if (feederID == FEEDER_CUSTOMVOTES_MAPS_ONSERVER) {
     if (static_cast<int>(uiInfo.customVotes.size()) != uiInfo.numCustomvotes) {
       return "Loading...";
-    } else {
+    } else if (UI_CustomvoteIndexValid() && index >= 0 &&
+               index < static_cast<int>(uiInfo.customVotes[uiInfo.customvoteIndex].mapsOnServer.size())) {
       return uiInfo.customVotes[uiInfo.customvoteIndex].mapsOnServer[index].c_str();
     }
   } else if (feederID == FEEDER_CUSTOMVOTES_MAPS_UNAVAILABLE) {
     if (static_cast<int>(uiInfo.customVotes.size()) != uiInfo.numCustomvotes) {
       return "Loading...";
-    } else {
+    } else if (UI_CustomvoteIndexValid() && index >= 0 &&
+               index < static_cast<int>(uiInfo.customVotes[uiInfo.customvoteIndex].otherMaps.size())) {
       return uiInfo.customVotes[uiInfo.customvoteIndex].otherMaps[index].c_str();
     }
   } else if (feederID == FEEDER_CHANGELOG) {
