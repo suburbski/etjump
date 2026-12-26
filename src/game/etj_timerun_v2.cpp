@@ -173,7 +173,8 @@ public:
 void TimerunV2::computeRanks() {
   const std::string func = __func__;
 
-  auto task = [this]() {
+  // the map list reads main thread state, so it can't be built in the task
+  auto task = [this, maps = game.mapStatistics->getMaps()]() {
     ensureInitialized();
 
     auto start   = std::chrono::high_resolution_clock::now();
@@ -197,7 +198,6 @@ void TimerunV2::computeRanks() {
     std::map<UserId, std::string> latestName{};
     const double maxPointsPerRun = 1000.0;
 
-    const auto maps = game.mapStatistics->getMaps();
     const std::unordered_set<std::string> validMaps(maps.cbegin(), maps.cend());
 
     for (const auto &r : records) {
