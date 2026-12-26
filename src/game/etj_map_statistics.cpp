@@ -243,11 +243,17 @@ void MapStatistics::setCurrentMap(const std::string currentMap) {
     return iteratee.name == currentMap;
   });
 
+  // maps that are blocked or did not fit in the map list buffer
+  // are missing if they are not in the database yet
   if (it == _maps.end()) {
-    Utilities::Error(StringUtils::format("Error: Failed to set the current map to %s. Map could not be found in "
-                                         "the maps vector. Map count: %d\n",
-                                         currentMap, _maps.size()));
-    return;
+    MapInformation mapInformation;
+    mapInformation.name       = currentMap;
+    mapInformation.isOnServer = true;
+
+    _maps.push_back(std::move(mapInformation));
+    saveNewMaps({currentMap});
+
+    it = std::prev(_maps.end());
   }
 
   _currentMap = &(*it);
