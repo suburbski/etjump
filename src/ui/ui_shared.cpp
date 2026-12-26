@@ -3286,8 +3286,10 @@ static bool comboHandleKey(itemDef_t *item, int key) {
     item->window.flags &= ~(WINDOW_LB_LEFTARROW | WINDOW_LB_RIGHTARROW | WINDOW_LB_THUMB | WINDOW_LB_PGUP |
                             WINDOW_LB_PGDN | WINDOW_LB_SOMEWHERE);
 
-    item->window.flags |=
-      comboMouseOverScrollbar(item, static_cast<float>(DC->cursor.virtX), static_cast<float>(DC->cursor.virtY));
+    if (item->comboData.scrollbar) {
+      item->window.flags |=
+        comboMouseOverScrollbar(item, static_cast<float>(DC->cursor.virtX), static_cast<float>(DC->cursor.virtY));
+    }
 
     int8_t dir     = 0;
     uint8_t amount = SCROLL_SMALL;
