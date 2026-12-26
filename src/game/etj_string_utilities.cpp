@@ -420,6 +420,50 @@ std::string joinCommandArgs(const std::vector<std::string> &args) {
   return joined;
 }
 
+std::string decodeQP(const std::string &str) {
+  std::string decoded;
+  decoded.reserve(str.length());
+
+  for (size_t i = 0; i < str.length(); i++) {
+    if (str[i] != '=') {
+      decoded += str[i];
+      continue;
+    }
+
+    if (i + 2 >= str.length()) {
+      break;
+    }
+
+    const auto hi = static_cast<unsigned char>(str[i + 1]);
+    const auto lo = static_cast<unsigned char>(str[i + 2]);
+
+    if (std::isxdigit(hi) && std::isxdigit(lo)) {
+      decoded += static_cast<char>(std::stoi(str.substr(i + 1, 2), nullptr, 16));
+    }
+
+    i += 2;
+  }
+
+  return decoded;
+}
+
+std::string sanitizeCommandArg(const std::string &arg) {
+  std::string sanitized;
+  sanitized.reserve(arg.length());
+
+  for (const char c : arg) {
+    const auto uc = static_cast<unsigned char>(c);
+
+    if (uc < 32 || uc == 127) {
+      continue;
+    }
+
+    sanitized += c == '"' ? '\'' : c;
+  }
+
+  return sanitized;
+}
+
 void stripExtension(std::string &str) {
   const auto pos = str.rfind('.');
 

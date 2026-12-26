@@ -136,6 +136,16 @@ std::string truncate(const std::string &str, size_t len);
 // another command (with a ';' outside of quotes or a line break)
 std::string joinCommandArgs(const std::vector<std::string> &args);
 
+// decodes the Quoted-Printable like encoding of the 'enc_' chat commands,
+// malformed escape sequences are dropped
+std::string decodeQP(const std::string &str);
+
+// makes decoded text safe to use as a command argument: the engine's
+// tokenizer never leaves a quote or a line break inside an argument, so the
+// code that handles arguments does not expect them. Control characters are
+// removed and quotes are replaced with apostrophes
+std::string sanitizeCommandArg(const std::string &arg);
+
 // removes a file extension from the string
 // if string contains no file extenstion, no modification is made
 void stripExtension(std::string &str);

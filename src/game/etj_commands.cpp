@@ -3969,6 +3969,8 @@ bool Commands::List(gentity_t *ent) {
 bool Commands::AdminCommand(gentity_t *ent) {
   std::string command, arg = SayArgv(0);
   int skip = 0;
+  // the client encodes the text of 'enc_say', see 'CG_EncodeQP'
+  const bool encoded = arg == "enc_say";
 
   if (arg == "say" || arg == "enc_say") {
     arg  = SayArgv(1);
@@ -3979,6 +3981,19 @@ bool Commands::AdminCommand(gentity_t *ent) {
     }
   }
   Arguments argv = GetSayArgs(skip);
+  std::vector<std::string> decodedArgs;
+
+  if (encoded) {
+    // the decoded text can hold quotes and control characters,
+    // which never reach the commands in arguments from the tokenizer
+    arg = StringUtils::sanitizeCommandArg(StringUtils::decodeQP(arg));
+
+    for (const auto &encodedArg : *argv) {
+      decodedArgs.push_back(StringUtils::sanitizeCommandArg(StringUtils::decodeQP(encodedArg)));
+    }
+
+    argv = &decodedArgs;
+  }
 
   if (arg.length() == 0) {
     return false;

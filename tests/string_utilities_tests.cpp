@@ -389,6 +389,30 @@ TEST_F(StringUtilitiesTests, joinCommandArgs_removesQuotesAndLineBreaks) {
   ASSERT_EQ(StringUtils::joinCommandArgs({"a\"; quit; \"", "b\nquit\r"}), "\"a; quit; \" bquit");
 }
 
+TEST_F(StringUtilitiesTests, decodeQP_decodesEscapedCharacters) {
+  ASSERT_EQ(StringUtils::decodeQP("a=3Db =22c=22 100=25 =E4"), "a=b \"c\" 100% \xE4");
+}
+
+TEST_F(StringUtilitiesTests, decodeQP_keepsPlainText) {
+  ASSERT_EQ(StringUtils::decodeQP("!ban player 60 reason"), "!ban player 60 reason");
+  ASSERT_EQ(StringUtils::decodeQP(""), "");
+}
+
+TEST_F(StringUtilitiesTests, decodeQP_dropsMalformedSequences) {
+  ASSERT_EQ(StringUtils::decodeQP("a=ZZb=3"), "ab");
+  ASSERT_EQ(StringUtils::decodeQP("a="), "a");
+}
+
+TEST_F(StringUtilitiesTests, sanitizeCommandArg_replacesQuotesAndRemovesControlChars) {
+  ASSERT_EQ(StringUtils::sanitizeCommandArg("\"my\" friend"), "'my' friend");
+  ASSERT_EQ(StringUtils::sanitizeCommandArg("hi\n[level]\r\tlevel\x01\x7F"), "hi[level]level");
+}
+
+TEST_F(StringUtilitiesTests, sanitizeCommandArg_keepsOtherText) {
+  ASSERT_EQ(StringUtils::sanitizeCommandArg("a=b 100% \xE4 ^1x;y\\z"), "a=b 100% \xE4 ^1x;y\\z");
+  ASSERT_EQ(StringUtils::sanitizeCommandArg(""), "");
+}
+
 TEST_F(StringUtilitiesTests, stripExtension_stripsCorrectly) {
   std::string in = "test.dat";
   StringUtils::stripExtension(in);
