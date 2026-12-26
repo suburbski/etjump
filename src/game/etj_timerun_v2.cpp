@@ -755,7 +755,7 @@ void TimerunV2::checkRecord(Player *player) {
     // Otherwise the player didn't have a time set on the run at all,
     // so we should send a record so autodemo can save the demo.
     if (!isNewRecord) {
-      if (playerPreviousRecord && playerPreviousRecord < completionTime) {
+      if (playerPreviousRecord && playerPreviousRecord <= completionTime) {
         Printer::commandAll(TimerunCommands::Completion(
                               clientNum, completionTime,
                               checkRecordResult->playerPreviousOverallRecord.has_value()
