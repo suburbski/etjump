@@ -24,6 +24,8 @@
 
 #include "etj_color_parser.h"
 
+#include <cstdlib>
+
 #include "../game/etj_string_utilities.h"
 
 namespace ETJump {
@@ -80,7 +82,8 @@ void ColorParser::parseRGBAValuedColorString(const std::string &colorString, vec
       break;
     }
 
-    const auto value    = std::min(std::max(std::stof(token), 0.f), 255.0f);
+    // std::stof throws on values that are out of range for a float
+    const auto value    = std::min(std::max(std::strtof(token.c_str(), nullptr), 0.f), 255.0f);
     color[colorChannel] = value;
     colorChannel++;
   }
