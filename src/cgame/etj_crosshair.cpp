@@ -42,6 +42,7 @@ Crosshair::Crosshair(const std::shared_ptr<CvarUpdateHandler> &cvarUpdate) : cva
 Crosshair::~Crosshair() {
   cvarUpdate->unsubscribe(&cg_crosshairColor);
   cvarUpdate->unsubscribe(&cg_crosshairColorAlt);
+  cvarUpdate->unsubscribe(&cg_crosshairHealth);
   cvarUpdate->unsubscribe(&cg_crosshairX);
   cvarUpdate->unsubscribe(&cg_crosshairY);
 }
@@ -53,6 +54,10 @@ void Crosshair::startListeners() {
   });
   cvarUpdate->subscribe(&cg_crosshairColorAlt, [this](const vmCvar_t *cvar) {
     parseColor(cvar, crosshair.colorAlt);
+  });
+  // the health color overwrites the parsed color
+  cvarUpdate->subscribe(&cg_crosshairHealth, [this](const vmCvar_t *) {
+    parseColor(&cg_crosshairColor, crosshair.color);
   });
 
   // position
