@@ -216,11 +216,19 @@ void CustomCommandMenu::addCommand(const std::vector<std::string> &args) {
   const std::string slotName = "name-" + std::to_string(slot.value());
   const std::string slotCmd  = "command-" + std::to_string(slot.value());
 
-  table[pageStr][slotName] = std::move(name);
-  table[pageStr][slotCmd]  = std::move(cmd);
+  try {
+    table[pageStr][slotName] = std::move(name);
+    table[pageStr][slotCmd]  = std::move(cmd);
 
-  // we might not be inserting to last slot, so sort the table again
-  sortTable(table, pageStr);
+    // we might not be inserting to last slot, so sort the table again
+    sortTable(table, pageStr);
+  } catch (const toml::type_error &e) {
+    CG_Printf("Failed to add command: %s", TOMLUtils::getError(e.what()).c_str());
+    return;
+  } catch (const std::out_of_range &e) {
+    CG_Printf("Failed to add command: %s", TOMLUtils::getError(e.what()).c_str());
+    return;
+  }
 
   if (writeFile(table)) {
     CG_Printf("Added new custom command to page ^3%i^7, slot ^3%i^7.\n", page.value(), slot.value());
