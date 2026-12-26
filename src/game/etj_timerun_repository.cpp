@@ -905,6 +905,10 @@ std::string TimerunRepository::resolveMapName(const std::string &map, bool exact
     throw std::runtime_error(buildMatchSuggestionsError("map", map, maps));
   }
 
+  if (maps.size() > 1) {
+    return map;
+  }
+
   return maps.empty() ? map : maps[0];
 }
 

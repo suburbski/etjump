@@ -855,6 +855,17 @@ TEST_F(TimerunRepositoryTests, GetRecords_ResolvesPartialMapNames) {
   params.map = "test_ma";
   EXPECT_THROW(repository->getRecords(params), std::runtime_error);
 
+  // a partial query that is the exact name of one of several matching maps resolves to that map
+  params.map = "test_map_final";
+
+  auto longer = makeRecord(4, 240);
+  longer.map  = "a_test_map_final_2";
+  repository->recordCompletion({completion(longer)});
+
+  const auto exactAmongPartial = repository->getRecords(params);
+  ASSERT_EQ(exactAmongPartial.size(), 1u);
+  EXPECT_EQ(exactAmongPartial[0].map, "test_map_final");
+
   // an exact query does not match longer map names
   params.map      = "test_map";
   params.exactMap = true;
