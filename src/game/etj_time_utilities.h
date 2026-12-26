@@ -94,7 +94,7 @@ struct Date {
     }
 
     if (t.tm_year < 70) {
-      throw std::invalid_argument(StringUtils::format("`%s` has to be above year 1970"));
+      throw std::invalid_argument(StringUtils::format("`%s` has to be above year 1970", dateString));
     }
 
     if (t.tm_mday < 1) {
