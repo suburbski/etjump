@@ -226,38 +226,33 @@ void Tokens::loadTokens(const std::string &filepath) {
   const Json::Value mTokens = root["mediumTokens"];
   const Json::Value hTokens = root["hardTokens"];
 
-  int idx = 0;
+  const auto loadDifficulty = [&](const Json::Value &json, std::array<Token, MAX_TOKENS_PER_DIFFICULTY> &tokens) {
+    size_t idx = 0;
 
-  for (const auto &token : eTokens) {
-    if (!easyTokens[idx].fromJson(token)) {
-      printError(easyTokens[idx].errors);
-      return;
+    for (const auto &token : json) {
+      if (idx >= tokens.size()) {
+        printError(
+          StringUtils::format("Too many tokens, the maximum is %d per difficulty.", MAX_TOKENS_PER_DIFFICULTY));
+        return false;
+      }
+
+      if (!tokens[idx].fromJson(token)) {
+        printError(tokens[idx].errors);
+        return false;
+      }
+
+      tokens[idx].data->idx = static_cast<int>(idx);
+      ++idx;
     }
 
-    easyTokens[idx].data->idx = idx;
-    ++idx;
-  }
+    return true;
+  };
 
-  idx = 0;
-  for (const auto &token : mTokens) {
-    if (!mediumTokens[idx].fromJson(token)) {
-      printError(mediumTokens[idx].errors);
-      return;
-    }
-
-    mediumTokens[idx].data->idx = idx;
-    ++idx;
-  }
-
-  idx = 0;
-  for (const auto &token : hTokens) {
-    if (!hardTokens[idx].fromJson(token)) {
-      printError(hardTokens[idx].errors);
-      return;
-    }
-
-    hardTokens[idx].data->idx = idx;
-    ++idx;
+  if (!loadDifficulty(eTokens, easyTokens) || !loadDifficulty(mTokens, mediumTokens) ||
+      !loadDifficulty(hTokens, hardTokens)) {
+    // the tokens parsed so far are active, but have no entity
+    reset();
+    return;
   }
 
   createEntities();
