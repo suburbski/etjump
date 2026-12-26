@@ -91,11 +91,16 @@ std::string sanitize(const std::string_view text, const bool toLower, const bool
       continue;
     }
 
-    if (removeControlChars && text[i] < 32) {
+    const auto c = static_cast<unsigned char>(text[i]);
+
+    // bytes above 127 are removed with the control characters: 'char' is
+    // signed on the platforms we build for, so they always compared below 32,
+    // and the sanitized names stored in the databases depend on that
+    if (removeControlChars && (c < 32 || c > 127)) {
       continue;
     }
 
-    out += toLower ? static_cast<char>(std::tolower(text[i])) : text[i];
+    out += toLower ? static_cast<char>(std::tolower(c)) : text[i];
   }
 
   return out;
@@ -111,7 +116,7 @@ std::string getValue(const std::string &value, const std::string &defaultValue) 
 
 std::string trimStart(const std::string &input) {
   std::string str = input;
-  str.erase(str.begin(), std::find_if(str.begin(), str.end(), [](int ch) {
+  str.erase(str.begin(), std::find_if(str.begin(), str.end(), [](unsigned char ch) {
               return !std::isspace(ch);
             }));
   return str;
@@ -120,7 +125,7 @@ std::string trimStart(const std::string &input) {
 std::string trimEnd(const std::string &input) {
   std::string str = input;
   str.erase(std::find_if(str.rbegin(), str.rend(),
-                         [](int ch) {
+                         [](unsigned char ch) {
                            return !std::isspace(ch);
                          })
               .base(),
@@ -287,7 +292,7 @@ bool endsWith(const std::string &str, const std::string &suffix) {
 }
 
 bool isWhiteSpace(const std::string_view s) {
-  return std::all_of(s.cbegin(), s.cend(), [](const char c) {
+  return std::all_of(s.cbegin(), s.cend(), [](const unsigned char c) {
     return std::isspace(c);
   });
 }

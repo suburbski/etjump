@@ -333,6 +333,19 @@ TEST_F(StringUtilitiesTests, sanitize_basicSanitize) {
   ASSERT_EQ(StringUtils::sanitize("test test^1"), "test test");
 }
 
+TEST_F(StringUtilitiesTests, sanitize_removesBytesAbove127WithControlChars) {
+  // sanitized names in the databases were stored without them
+  ASSERT_EQ(StringUtils::sanitize("t\xE4st\x01 \x7F\xFF"), "tst \x7F");
+  ASSERT_EQ(StringUtils::sanitize("T\xC4ST", true), "tst");
+  ASSERT_EQ(StringUtils::sanitize("T\xC4ST\x01", true, false), "t\xC4st\x01");
+}
+
+TEST_F(StringUtilitiesTests, trim_handlesBytesAbove127) {
+  ASSERT_EQ(StringUtils::trim(" \xE4 \xFF "), "\xE4 \xFF");
+  ASSERT_FALSE(StringUtils::isWhiteSpace(" \xE4 "));
+  ASSERT_TRUE(StringUtils::isWhiteSpace(" \t\n"));
+}
+
 TEST_F(StringUtilitiesTests, sanitize_lowercasesCorrectly) {
   ASSERT_EQ(StringUtils::sanitize("^1TEST ^2test", true), "test test");
   ASSERT_EQ(StringUtils::sanitize("Test TEST", true), "test test");

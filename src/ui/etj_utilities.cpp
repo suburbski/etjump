@@ -268,7 +268,7 @@ std::vector<std::string> fitChangelogLinesToWidth(std::vector<std::string> &line
 
     // find first non-dash, non-whitespace character to get indentation
     auto textStart = std::find_if(line.begin(), line.end(), [](const char c) {
-      return c != '-' && !std::isspace(c);
+      return c != '-' && !std::isspace(static_cast<unsigned char>(c));
     });
 
     if (textStart != line.end()) {
@@ -282,7 +282,7 @@ std::vector<std::string> fitChangelogLinesToWidth(std::vector<std::string> &line
     for (int i = 0; i < static_cast<int>(line.length()); i++) {
       tmp += line[i];
 
-      if (std::isspace(line[i])) {
+      if (std::isspace(static_cast<unsigned char>(line[i]))) {
         lastWhitespace = i;
       }
 
