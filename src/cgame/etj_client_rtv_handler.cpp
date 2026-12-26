@@ -40,7 +40,7 @@ ClientRtvHandler::ClientRtvHandler(const std::shared_ptr<ClientCommandsHandler> 
   this->serverCommands->subscribe(
     "openRtvMenu",
     [](const std::vector<std::string> &) {
-      trap_SendConsoleCommand("openRtvMenu");
+      trap_SendConsoleCommand("openRtvMenu\n");
     },
     false);
 }

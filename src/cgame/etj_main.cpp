@@ -98,7 +98,7 @@ void delayedInit() {
 
   if (!cg.chatReplayReceived) {
     if (etj_chatReplay.integer) {
-      trap_SendConsoleCommand("getchatreplay");
+      trap_SendConsoleCommand("getchatreplay\n");
     }
 
     // keep this separate from the cvar check, so client doesn't immediately

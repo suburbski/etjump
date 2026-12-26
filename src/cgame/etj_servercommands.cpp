@@ -117,7 +117,7 @@ static void callvote(const Arguments &args) {
 
   // !rtv [customvotelist]
   const Arguments voteArgs(args.cbegin(), args.cbegin() + std::min<size_t>(args.size(), 2));
-  const std::string command = "callvote " + StringUtils::joinCommandArgs(voteArgs);
+  const std::string command = "callvote " + StringUtils::joinCommandArgs(voteArgs) + "\n";
 
   trap_SendConsoleCommand(command.c_str());
 }
