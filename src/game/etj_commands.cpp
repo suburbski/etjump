@@ -2251,6 +2251,10 @@ bool EditCommands(gentity_t *ent, Arguments argv) {
   }
   game.levels->Edit(level, "", currentPermissions, "", 1);
 
+  for (int i = 0; i < ::level.numConnectedClients; i++) {
+    ETJump::session->ParsePermissions(::level.sortedClients[i]);
+  }
+
   Printer::chat(ent, "^3editcommands: ^7edited level %s permissions. New permissions are: %s", (*argv)[1],
                 game.levels->GetLevel(level)->commands);
   return true;
@@ -2418,7 +2422,16 @@ bool EditUser(gentity_t *ent, Arguments argv) {
   title    = StringUtils::trimEnd(title);
 
   Printer::chat(ent, "^3edituser: ^7updating user %d", id);
-  return ETJump::database->UpdateUser(ent, id, commands, greeting, title, updated);
+
+  if (!ETJump::database->UpdateUser(ent, id, commands, greeting, title, updated)) {
+    return false;
+  }
+
+  if (const gentity_t *target = ETJump::session->gentityFromId(id)) {
+    ETJump::session->ParsePermissions(ClientNum(target));
+  }
+
+  return true;
 }
 
 bool FindUser(gentity_t *ent, Arguments argv) {

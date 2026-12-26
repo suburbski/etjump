@@ -353,6 +353,7 @@ bool Session::SetLevel(int id, int level) {
 
   for (int i = 0; i < MAX_CLIENTS; i++) {
     if (clients_[i].user && clients_[i].user->id == id) {
+      clients_[i].level = game.levels->GetLevel(level);
       ParsePermissions(i);
       Printer::chat(g_entities + i, va("^3setlevel: ^7you are now a level %d user.", level));
     }
