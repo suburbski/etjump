@@ -204,6 +204,16 @@ void TimerunV2::connectNotify(int clientNum) {
       const int32_t fastestCompletionTime = previousRecord ? previousRecord->time : -1;
       const auto checkpoints              = getActiveCheckpoints(player, previousRecord);
 
+      // a savepos run can have a negative start time, which the client only accepts from 'saveposstart'
+      if (player->startTime.value() < 0) {
+        Printer::command(clientNum, TimerunCommands::SavePosStart(
+                                      idx, player->startTime.value(), player->activeRunName,
+                                      previousRecord ? std::make_optional(previousRecord->time) : std::nullopt,
+                                      player->runHasCheckpoints, checkpoints, player->checkpointTimes)
+                                      .serialize());
+        continue;
+      }
+
       Printer::command(clientNum, TimerunCommands::Start(idx, player->startTime.value(), player->activeRunName,
                                                          fastestCompletionTime, player->runHasCheckpoints, checkpoints,
                                                          player->checkpointTimes, player->bestPersonalSegments,
