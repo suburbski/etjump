@@ -433,7 +433,7 @@ bool Tokens::saveTokens(const std::string &filepath) {
   }
 
   if (!JsonUtils::writeFile(filepath, root, &errors)) {
-    logger->error("Could not save tokens to file '%': ", errors);
+    logger->error("Could not save tokens to file '%s': %s", filepath, errors);
     return false;
   }
 
