@@ -3464,6 +3464,18 @@ bool Unmute(gentity_t *ent, Arguments argv) {
     return false;
   }
 
+  if (ent) {
+    if (ent == target) {
+      Printer::chat(ent, "^3unmute: ^7you cannot unmute yourself.");
+      return false;
+    }
+
+    if (IsTargetHigherLevel(ent, target, true)) {
+      Printer::chat(ent, "^3unmute: ^7you cannot unmute a fellow admin.");
+      return false;
+    }
+  }
+
   if (!target->client->sess.muted) {
     Printer::chat(ent, "^3unmute: ^7target is not muted.");
     return false;
