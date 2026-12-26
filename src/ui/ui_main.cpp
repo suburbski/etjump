@@ -4429,7 +4429,7 @@ void UI_RunMenuScript(const char **args) {
     if (!Q_stricmp(name, "loadCustomvotes")) {
       // don't re-request custom votes if we already have everything processed
       if (static_cast<int>(uiInfo.customVotes.size()) != uiInfo.numCustomvotes) {
-        uiInfo.customVotes.clear();
+        // the lists received so far are kept, cgame requests each list only once
         // cgame handles this as a console command and sends request to qagame
         trap_Cmd_ExecuteText(EXEC_APPEND, "uiRequestCustomvotes\n");
       }
