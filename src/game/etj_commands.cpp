@@ -2304,9 +2304,9 @@ bool EditLevel(gentity_t *ent, Arguments argv) {
         } else if (*nextIt == "title") {
           title    = "";
           updated |= TITLE_OPEN;
-        } else {
-          it++;
         }
+
+        it++;
       } else {
         switch (open) {
           case 0:
