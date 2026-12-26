@@ -424,11 +424,12 @@ bool MapStatistics::createDatabase() {
                                     "INTEGER NOT NULL, last_played INTEGER NOT NULL);",
                                     nullptr, nullptr, &errorMessage);
   if (rc != SQLITE_OK) {
+    const std::string error = StringUtils::format("MapStatistics::createDatabase: Error: Failed to "
+                                                  "create database %s. (%d) %s\n",
+                                                  _databaseName, rc, errorMessage ? errorMessage : "");
     sqlite3_free(errorMessage);
     sqlite3_close(db);
-    Utilities::Error(StringUtils::format("MapStatistics::createDatabase: Error: Failed to "
-                                         "create database %s. (%d) %s\n",
-                                         _databaseName, rc, errorMessage));
+    Utilities::Error(error);
     return false;
   }
   sqlite3_free(errorMessage);
