@@ -99,7 +99,10 @@ void parseCustomvote() {
       cvtext += std::string(arg) + " ";
     }
 
-    cvtext.pop_back();
+    if (!cvtext.empty()) {
+      cvtext.pop_back();
+    }
+
     mapType->callvoteText = std::move(cvtext);
   } else if (field == CUSTOMVOTE_SERVERMAPS) {
     for (int i = 3; i < numArgs; i++) {

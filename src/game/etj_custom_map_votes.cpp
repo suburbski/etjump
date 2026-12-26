@@ -118,7 +118,7 @@ void CustomMapVotes::loadCustomvotes(const bool init) {
       return;
     }
 
-    customMapVotes_[curr].callvoteText = StringUtils::sanitize(customMapVotes_[curr].callvoteText);
+    customMapVotes_[curr].callvoteText = StringUtils::trim(StringUtils::sanitize(customMapVotes_[curr].callvoteText));
 
     if (customMapVotes_[curr].callvoteText.empty()) {
       customMapVotes_.pop_back();
