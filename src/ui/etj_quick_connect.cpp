@@ -264,7 +264,7 @@ void QuickConnect::buildLabelString(const int index) {
 
   const std::string line2 = StringUtils::format("%s%s", mapStr, playerCountStr);
 
-  Com_sprintf(serverLabels[index], sizeof(serverLabels[index]), StringUtils::format("%s\n%s", line1, line2).c_str());
+  Q_strncpyz(serverLabels[index], StringUtils::format("%s\n%s", line1, line2).c_str(), sizeof(serverLabels[index]));
 }
 
 void QuickConnect::addServer(const std::string &address, const std::string &password, const std::string &customName) {
