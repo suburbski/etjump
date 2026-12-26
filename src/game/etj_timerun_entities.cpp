@@ -49,6 +49,15 @@ void TimerunEntity::setTimerunIndex(gentity_t *self) {
   self->runIndex = getOrSetTimerunIndex(name);
 }
 
+void TimerunEntity::setCheckpointIndex(gentity_t *self) {
+  self->checkpointIndex = level.checkpointsCount[self->runIndex]++;
+
+  if (self->checkpointIndex == MAX_TIMERUN_CHECKPOINTS) {
+    G_Printf(S_COLOR_YELLOW "WARNING: timerun '%s' has more than %d checkpoints, the rest are ignored\n", self->runName,
+             MAX_TIMERUN_CHECKPOINTS);
+  }
+}
+
 bool TimerunEntity::canActivate(gentity_t *activator) {
   if (!activator || !activator->client) {
     return false;
@@ -358,7 +367,7 @@ void TargetCheckpoint::spawn(gentity_t *self) {
 
   setTimerunIndex(self);
 
-  self->checkpointIndex = level.checkpointsCount[self->runIndex]++;
+  setCheckpointIndex(self);
   self->use             = [](gentity_t *self, [[maybe_unused]] gentity_t *other, gentity_t *activator) {
     use(self, activator);
   };
@@ -372,7 +381,7 @@ void TriggerCheckpoint::spawn(gentity_t *self) {
 
   setTimerunIndex(self);
 
-  self->checkpointIndex = level.checkpointsCount[self->runIndex]++;
+  setCheckpointIndex(self);
   self->use             = [](gentity_t *self, [[maybe_unused]] gentity_t *other, gentity_t *activator) {
     use(self, activator);
   };
@@ -398,7 +407,7 @@ void TriggerCheckpointExt::spawn(gentity_t *self) {
     G_Error("'trigger_checkpoint_ext' does not have maxs\n");
   }
 
-  self->checkpointIndex = level.checkpointsCount[self->runIndex]++;
+  setCheckpointIndex(self);
   self->use             = [](gentity_t *self, [[maybe_unused]] gentity_t *other, gentity_t *activator) {
     use(self, activator);
   };

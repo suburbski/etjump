@@ -296,6 +296,9 @@ TimerunCommands::Checkpoint::deserialize(const std::vector<std::string> &args) {
   if (!cpn.has_value()) {
     return std::nullopt;
   }
+  if (cpn.value() < 0 || cpn.value() >= MAX_TIMERUN_CHECKPOINTS) {
+    return std::nullopt;
+  }
   cp.checkpointNum = cpn.value();
 
   auto time = parseTime(args[4]);
@@ -313,7 +316,7 @@ TimerunCommands::Checkpoint::deserialize(const std::vector<std::string> &args) {
   // ETJump 3.3.0 onwards, the checkpoint index we've hit is part of the command
   auto cpi = parseInteger(args[6]);
 
-  if (!cpi.has_value()) {
+  if (!cpi.has_value() || cpi.value() < 0 || cpi.value() >= MAX_TIMERUN_CHECKPOINTS) {
     return std::nullopt;
   }
 

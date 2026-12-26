@@ -132,6 +132,10 @@ void TimerunV2::checkpoint(const std::string_view runName, const int clientNum, 
     return;
   }
 
+  if (checkpointIndex < 0 || checkpointIndex >= MAX_TIMERUN_CHECKPOINTS) {
+    return;
+  }
+
   if (player->checkpointIndicesHit[checkpointIndex]) {
     return;
   }

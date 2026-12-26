@@ -135,6 +135,20 @@ TEST_F(TimerunSharedTests, Checkpoint_ShouldDeserialize_BestSegments) {
   ASSERT_TRUE(checkpoint.value().bestGlobalSegment);
 }
 
+TEST_F(TimerunSharedTests, Checkpoint_ShouldNotDeserializeOutOfRangeCheckpointNum) {
+  for (const std::string num : {"-1", "16", "100000"}) {
+    auto args = std::vector<std::string>{"timerun", "checkpoint", "1", num, "3", "4", "5"};
+    ASSERT_FALSE(TimerunCommands::Checkpoint::deserialize(args).has_value());
+  }
+}
+
+TEST_F(TimerunSharedTests, Checkpoint_ShouldNotDeserializeOutOfRangeCheckpointIndex) {
+  for (const std::string index : {"-1", "16", "100000"}) {
+    auto args = std::vector<std::string>{"timerun", "checkpoint", "1", "2", "3", "4", index};
+    ASSERT_FALSE(TimerunCommands::Checkpoint::deserialize(args).has_value());
+  }
+}
+
 TEST_F(TimerunSharedTests, Checkpoint_ShouldDeserializeWithoutCheckpointIndex) {
   auto args       = std::vector<std::string>{"timerun", "checkpoint", "1", "2", "3", "4"};
   auto checkpoint = TimerunCommands::Checkpoint::deserialize(args);
