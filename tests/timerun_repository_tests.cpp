@@ -2084,6 +2084,25 @@ TEST_F(TimerunRepositoryTests, RemoveSegment_RequiresExactMapAndRun) {
   ASSERT_EQ(repository->removeSegment(params, parseTime("2026-03-01 12:00:00")).size(), 1u);
 }
 
+TEST_F(TimerunRepositoryTests, RemoveSegment_WorksOnMapWithoutRecords) {
+  repository->recordCompletion({completion(makeRecord(1, 300, {100, 200}))});
+  // a slower run with a faster first segment, which outlives the removal of the record
+  repository->recordCompletion({completion(makeRecord(1, 320, {90, 250}, "2026-01-02 12:00:00"), false, false)});
+
+  ASSERT_EQ(repository->removeRecord(recordRemoval(1, 9), parseTime("2026-03-01 12:00:00")).size(), 1u);
+  ASSERT_TRUE(repository->getRecords().empty());
+  ASSERT_EQ(repository->getPlayerBestSegments(DEFAULT_SEASON, TEST_MAP, 1).at(TEST_RUN)[0], 90);
+
+  ETJump::Timerun::RemoveSegmentParams params{};
+  params.map       = TEST_MAP;
+  params.run       = TEST_RUN;
+  params.userId    = 1;
+  params.segment   = 1;
+  params.removedBy = 9;
+
+  EXPECT_EQ(repository->removeSegment(params, parseTime("2026-03-02 12:00:00")).size(), 1u);
+}
+
 TEST_F(TimerunRepositoryTests, RemoveSegment_RequiresExactSeason) {
   const auto secondSeason = addSeason(*repository, "Season 2");
 

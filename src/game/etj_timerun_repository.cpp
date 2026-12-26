@@ -2079,7 +2079,11 @@ std::vector<Timerun::RemovedSegment> TimerunRepository::removeSegment(const Time
   // partial matches only provide suggestions in the error message
   const std::string resolvedMap = StringUtils::sanitize(params.map, true);
 
-  if (getMapsForName(resolvedMap, true).empty()) {
+  // a map can hold best segments without holding a record
+  int32_t numSegments = 0;
+  _database->sql << "select count(*) from player_best_segments where map=?;" << resolvedMap >> numSegments;
+
+  if (numSegments == 0 && getMapsForName(resolvedMap, true).empty()) {
     const auto maps = getMapsForName(resolvedMap, false);
 
     if (maps.empty()) {
