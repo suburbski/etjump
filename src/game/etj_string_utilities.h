@@ -131,6 +131,11 @@ bool isColorString(std::string_view str, size_t idx);
 // e.g. truncate("^1foo^2bar", 3) -> "^1foo"
 std::string truncate(const std::string &str, size_t len);
 
+// joins arguments into the argument string of a console command,
+// so that each one stays a single argument and none of them can start
+// another command (with a ';' outside of quotes or a line break)
+std::string joinCommandArgs(const std::vector<std::string> &args);
+
 // removes a file extension from the string
 // if string contains no file extenstion, no modification is made
 void stripExtension(std::string &str);

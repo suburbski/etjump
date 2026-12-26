@@ -395,6 +395,31 @@ std::string truncate(const std::string &str, const size_t len) {
   return out;
 }
 
+std::string joinCommandArgs(const std::vector<std::string> &args) {
+  std::string joined;
+
+  for (std::string arg : args) {
+    // a quote can't be escaped, and a line break ends a command even inside quotes
+    arg.erase(std::remove_if(arg.begin(), arg.end(),
+                             [](const char c) {
+                               return c == '"' || c == '\n' || c == '\r';
+                             }),
+              arg.end());
+
+    const bool plain = !arg.empty() && std::all_of(arg.cbegin(), arg.cend(), [](const unsigned char c) {
+      return std::isalnum(c) || c == '_' || c == '-' || c == '.' || c == '+';
+    });
+
+    if (!joined.empty()) {
+      joined += ' ';
+    }
+
+    joined += plain ? arg : '"' + arg + '"';
+  }
+
+  return joined;
+}
+
 void stripExtension(std::string &str) {
   const auto pos = str.rfind('.');
 

@@ -372,6 +372,23 @@ TEST_F(StringUtilitiesTests, sanitize_handlesEndingCarets) {
   ASSERT_EQ(StringUtils::sanitize("test test^^"), "test test^^");
 }
 
+TEST_F(StringUtilitiesTests, joinCommandArgs_joinsPlainArgs) {
+  ASSERT_EQ(StringUtils::joinCommandArgs({"oasis", "etj_map-1", "v1.2+"}), "oasis etj_map-1 v1.2+");
+}
+
+TEST_F(StringUtilitiesTests, joinCommandArgs_handlesNoArgs) {
+  ASSERT_EQ(StringUtils::joinCommandArgs({}), "");
+}
+
+TEST_F(StringUtilitiesTests, joinCommandArgs_quotesArgsThatCouldSplit) {
+  ASSERT_EQ(StringUtils::joinCommandArgs({"list", "cvtext", "My maps; quit", ""}),
+            "list cvtext \"My maps; quit\" \"\"");
+}
+
+TEST_F(StringUtilitiesTests, joinCommandArgs_removesQuotesAndLineBreaks) {
+  ASSERT_EQ(StringUtils::joinCommandArgs({"a\"; quit; \"", "b\nquit\r"}), "\"a; quit; \" bquit");
+}
+
 TEST_F(StringUtilitiesTests, stripExtension_stripsCorrectly) {
   std::string in = "test.dat";
   StringUtils::stripExtension(in);
