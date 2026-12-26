@@ -246,6 +246,12 @@ void Session::GetUserAndLevelData(int clientNum) {
 
 void Session::ParsePermissions(int clientNum) {
   clients_[clientNum].permissions.reset();
+
+  // null until the client has authenticated
+  if (!clients_[clientNum].user || !clients_[clientNum].level) {
+    return;
+  }
+
   // First parse level commands then user commands (as user commands
   // override level ones)
   std::string commands = clients_[clientNum].level->commands + clients_[clientNum].user->commands;
@@ -494,7 +500,11 @@ int Session::LevelDeleted(int adminLevel) {
   int usersReseted = database_->ResetUsersWithLevel(adminLevel);
 
   for (int i = 0; i < level.numConnectedClients; i++) {
-    int clientNum             = level.sortedClients[i];
+    int clientNum = level.sortedClients[i];
+    if (!clients_[clientNum].user) {
+      continue;
+    }
+
     clients_[clientNum].level = game.levels->GetLevel(clients_[clientNum].user->level);
     ParsePermissions(clientNum);
   }
