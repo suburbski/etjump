@@ -137,7 +137,7 @@ std::vector<std::string> wrapWords(const std::string &input, char separator, siz
   std::vector<std::string> output;
   size_t lastPos = 0;
 
-  if (input.size() <= maxLength) {
+  if (input.size() <= maxLength || maxLength == 0) {
     output.push_back(input);
     return output;
   }
@@ -164,8 +164,16 @@ std::vector<std::string> wrapWords(const std::string &input, char separator, siz
 
     pos += 1;
     /* no new separators were found */
-    if (pos == lastPos) {
-      break;
+    if (pos <= lastPos) {
+      // the rest fits as it is
+      if (input.size() - lastPos <= maxLength) {
+        break;
+      }
+
+      // a word longer than 'maxLength', split it by length
+      output.push_back(input.substr(lastPos, maxLength));
+      lastPos += maxLength;
+      continue;
     }
     output.push_back(input.substr(lastPos, pos - lastPos));
     lastPos = pos;

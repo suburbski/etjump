@@ -71,6 +71,32 @@ TEST_F(StringUtilitiesTests, wrapWords_SplitShouldNotExceedMaxLengthIfLandingOnS
   }
 }
 
+TEST_F(StringUtilitiesTests, wrapWords_ShouldSplitWordThatFillsMaxLength) {
+  // the separator after the first word no longer fits in its chunk
+  const std::vector<std::string> expectedSplits{"abcde", " ", "fgh"};
+  EXPECT_EQ(StringUtils::wrapWords("abcde fgh", ' ', 5), expectedSplits);
+}
+
+TEST_F(StringUtilitiesTests, wrapWords_ShouldSplitWordLongerThanMaxLength) {
+  const std::vector<std::string> expectedSplits{"ab ", "cdefg", "hijkl", " mn ", "op"};
+  EXPECT_EQ(StringUtils::wrapWords("ab cdefghijkl mn op", ' ', 5), expectedSplits);
+}
+
+TEST_F(StringUtilitiesTests, wrapWords_ShouldNeverExceedMaxLength) {
+  const std::string input = "a bb  ccc dddd eeeee ffffff ggggggg hhhhhhhh i";
+
+  for (size_t maxLength = 1; maxLength <= input.size(); maxLength++) {
+    std::string joined;
+
+    for (const auto &split : StringUtils::wrapWords(input, ' ', maxLength)) {
+      EXPECT_LE(split.size(), maxLength);
+      joined += split;
+    }
+
+    EXPECT_EQ(joined, input);
+  }
+}
+
 TEST_F(StringUtilitiesTests, toLowerCase_ShouldConvertStringIntoLowercasedCopy) {
   std::string input = "HELLO WORLD";
   auto fixedString  = StringUtils::toLowerCase(input);
