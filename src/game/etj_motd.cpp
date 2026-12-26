@@ -37,6 +37,8 @@ namespace ETJump {
 Motd::Motd(std::unique_ptr<Log> log) : initialized(false), logger(std::move(log)) {}
 
 void Motd::initialize() {
+  errors.clear();
+
   if (strlen(g_motdFile.string) == 0) {
     return;
   }
