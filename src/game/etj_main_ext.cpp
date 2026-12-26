@@ -138,7 +138,7 @@ static void computeCustomMapDataHashes() {
 }
 } // namespace ETJump
 
-void OnClientConnect(int clientNum, qboolean firstTime, qboolean isBot) {
+const char *OnClientConnect(int clientNum, qboolean firstTime, qboolean isBot) {
   // Do not do g_entities + clientNum here, entity is not initialized
   // yet
   G_DPrintf("OnClientConnect called by %d\n", clientNum);
@@ -160,8 +160,11 @@ void OnClientConnect(int clientNum, qboolean firstTime, qboolean isBot) {
 
   if (ETJump::session->IsIpBanned(clientNum)) {
     Printer::logAdminLn("authentication: Rejected connection from IP banned client " + std::to_string(clientNum));
-    trap_DropClient(clientNum, "You are banned.", 0);
+    // the engine goes on to connect a client that is dropped from here
+    return "You are banned.";
   }
+
+  return nullptr;
 }
 
 void OnClientBegin(gentity_t *ent) {
