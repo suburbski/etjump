@@ -94,7 +94,7 @@ void Crosshair::adjustSize() {
   if (cg_crosshairPulse.integer) {
     crosshair.f  = static_cast<float>(cg.snap->ps.aimSpreadScale) / 255.0f;
     crosshair.w *= 1 + crosshair.f * 2.0f;
-    crosshair.h  = crosshair.w;
+    crosshair.h *= 1 + crosshair.f * 2.0f;
   }
 }
 
