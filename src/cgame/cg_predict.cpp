@@ -699,7 +699,9 @@ static void CG_TouchTriggerPrediction() {
 
       // our portal might be superseded by a predicted portal,
       // or its destination might be one
-      if (portalPrediction->resolveServerPortal(*ent, portalEs)) {
+      // server only lets spectators touch teleport triggers
+      if (cg.predictedPlayerState.persistant[PERS_TEAM] != TEAM_SPECTATOR &&
+          portalPrediction->resolveServerPortal(*ent, portalEs)) {
         ETJump::touchPortal(portalEs, cent->lerpOrigin, cent->lastRailboxTime);
       }
 
