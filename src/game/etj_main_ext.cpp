@@ -26,6 +26,7 @@
 #include "etj_commands.h"
 #include "etj_custom_map_votes.h"
 #include "etj_database.h"
+#include "etj_deathrun_system.h"
 #include "etj_fatal_error_shared.h"
 #include "etj_file.h"
 #include "etj_filesystem.h"
@@ -184,6 +185,7 @@ void OnClientDisconnect(gentity_t *ent) {
   ETJump::Log::processMessages();
   game.timerunV2->clientDisconnect(clientNum);
   game.fireteamCountdown->removeCountdown(clientNum);
+  ETJump::deathrunSystem->hitEnd(clientNum);
 }
 
 void WriteSessionData() {
