@@ -41,13 +41,12 @@ void ColorParser::parseColorString(const std::string &colorString, vec4_t &color
 
   if (std::regex_match(token, digitRegex)) {
     parseRGBAValuedColorString(token, color);
+    normalizeColorIfRequired(color);
   } else if (std::regex_match(token, hexedRegex)) {
     parseHexValuedColorString(token.substr(2, 8), color);
   } else if (std::regex_match(token, hashdRegex)) {
     parseHexValuedColorString(token.substr(1, 8), color);
   }
-
-  normalizeColorIfRequired(color);
 }
 
 void ColorParser::parseNamedColorString(const std::string &token, vec4_t &color) {
@@ -95,7 +94,7 @@ void ColorParser::parseHexValuedColorString(const std::string &token, vec4_t &co
   const size_t maxShift     = 8 * channelCount;
 
   for (size_t i = 0; i < channelCount; i++) {
-    color[i] = (colorValue >> (maxShift - 8 * (i + 1))) & 0xff;
+    color[i] = static_cast<float>((colorValue >> (maxShift - 8 * (i + 1))) & 0xff) / 255.f;
   }
 }
 

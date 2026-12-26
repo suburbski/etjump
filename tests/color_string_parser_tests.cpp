@@ -291,6 +291,16 @@ TEST_F(ColorStringParsingTests, parseColorString_ShouldClampValuesOutOfFloatRang
   ASSERT_FLOAT_EQ(outColor[3], 1.0f);
 }
 
+TEST_F(ColorStringParsingTests, parseColorString_ShouldParse_DarkHexValue) {
+  const std::string colorString{"#01010101"};
+  vec4_t outColor;
+  parser->parseColorString(colorString, outColor);
+
+  for (const float channel : outColor) {
+    ASSERT_FLOAT_EQ(channel, 1.0f / 255.f);
+  }
+}
+
 TEST_F(ColorStringParsingTests, parseColorString_ShouldParse_GreenHexValue) {
   const std::string colorString{"0x00ff00"};
   vec4_t expectedColor{0.0, 1.f, 0.0, 1.0f};
