@@ -7278,7 +7278,7 @@ cvarTable_t cvarTable[] = {
   {&g_gameType,                      "g_gameType",                      "2",                          CVAR_SERVERINFO | CVAR_LATCH  },
   {NULL,                             "cg_drawBuddies",                  "1",                          CVAR_ARCHIVE                  },
   {NULL,                             "cg_showblood",                    "1",                          CVAR_ARCHIVE                  },
-  {NULL,                             "cg_bloodFlash",                   "1.0",                        CVAR_ARCHIVE                  },
+  {NULL,                             "cg_bloodFlash",                   "0.0",                        CVAR_ARCHIVE                  },
   {NULL,                             "cg_autoReload",                   "1",                          CVAR_ARCHIVE                  },
   {NULL,                             "cg_noAmmoAutoSwitch",             "1",                          CVAR_ARCHIVE                  },
   {NULL,                             "cg_useWeapsForZoom",              "1",                          CVAR_ARCHIVE                  },
