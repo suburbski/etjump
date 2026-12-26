@@ -68,8 +68,9 @@ void FuncStaticClient::spawn(gentity_t *ent) {
 
   // hide by default for all clients if spawnflag 1 is set
   if (ent->spawnflags & Spawnflags::START_INVIS) {
-    ent->s.effect1Time = INT_MAX;
-    ent->s.effect2Time = INT_MAX;
+    for (int32_t clientNum = 0; clientNum < MAX_CLIENTS; clientNum++) {
+      turnOffForClient(ent, clientNum);
+    }
   }
 
   if (ent->spawnflags & Spawnflags::PAIN) {
