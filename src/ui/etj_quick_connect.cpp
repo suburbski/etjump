@@ -79,6 +79,7 @@ bool QuickConnect::parseServers() {
       continue;
     }
 
+    server.fileIndex = i;
     servers.push_back(std::move(server));
   }
 
@@ -338,7 +339,10 @@ void QuickConnect::editServer() {
     return;
   }
 
-  if (!root.isArray() || !root.isValidIndex(selectedServer) || !root[selectedServer].isObject()) {
+  const bool validSlot = selectedServer >= 0 && selectedServer < static_cast<int>(servers.size());
+  const int fileIndex  = validSlot ? servers[selectedServer].fileIndex : -1;
+
+  if (!validSlot || !root.isArray() || !root.isValidIndex(fileIndex) || !root[fileIndex].isObject()) {
     // + 1 for user-facing index
     uiInfo.uiDC.Print(S_COLOR_YELLOW "%s: Failed to edit server - no server saved on slot '%i'\n", __func__,
                       selectedServer + 1);
@@ -355,13 +359,13 @@ void QuickConnect::editServer() {
     return;
   }
 
-  root[selectedServer]["ip"] = buf;
+  root[fileIndex]["ip"] = buf;
 
   trap_Cvar_VariableStringBuffer("ui_quickconnect_password", buf, sizeof(buf));
-  root[selectedServer]["password"] = buf;
+  root[fileIndex]["password"] = buf;
 
   trap_Cvar_VariableStringBuffer("ui_quickconnect_customname", buf, sizeof(buf));
-  root[selectedServer]["customName"] = buf;
+  root[fileIndex]["customName"] = buf;
 
   if (!JsonUtils::writeFile(QUICKCONNECT_FILE, root, &err)) {
     uiInfo.uiDC.Print(S_COLOR_YELLOW "%s: Failed to write quick connect file:\n%s", __func__, err.c_str());
@@ -391,8 +395,10 @@ void QuickConnect::deleteServer() {
     return;
   }
 
+  const bool validSlot = selectedServer >= 0 && selectedServer < static_cast<int>(servers.size());
+
   // + 1 for user-facing index
-  if (!root.removeIndex(selectedServer, nullptr)) {
+  if (!validSlot || !root.removeIndex(servers[selectedServer].fileIndex, nullptr)) {
     uiInfo.uiDC.Print(S_COLOR_YELLOW "%s: Failed to delete server - no server saved on slot '%i'\n", __func__,
                       selectedServer + 1);
     selectedServer = -1;
@@ -426,7 +432,7 @@ void QuickConnect::setEditData(const int index) {
   }
 
   // + 1 for user-facing index
-  if (index > static_cast<int>(servers.size())) {
+  if (index >= static_cast<int>(servers.size())) {
     uiInfo.uiDC.Print(S_COLOR_RED "%s: No quick connect server saved at slot '%i'\n", __func__, index + 1);
     return;
   }
@@ -455,7 +461,7 @@ std::string QuickConnect::buildConnectCommand(const int index) const {
   }
 
   // + 1 for user-facing index
-  if (index > static_cast<int>(servers.size())) {
+  if (index >= static_cast<int>(servers.size())) {
     uiInfo.uiDC.Print(S_COLOR_RED "%s: No quick connect server saved at slot '%i'\n", __func__, index + 1);
     return "";
   }
@@ -479,7 +485,7 @@ std::string QuickConnect::getServerAddress(const int32_t index) const {
   }
 
   // + 1 for user-facing index
-  if (index > static_cast<int>(servers.size())) {
+  if (index >= static_cast<int>(servers.size())) {
     uiInfo.uiDC.Print(S_COLOR_RED "%s: No quick connect server saved at slot '%i'\n", __func__, index + 1);
     return "";
   }
