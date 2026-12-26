@@ -904,16 +904,28 @@ TimerunV2::Player *TimerunV2::findPlayerByUserId(int32_t userId) {
   return nullptr;
 }
 
+namespace {
+constexpr int32_t START_FAIL_PRINT_INTERVAL = 5000;
+} // namespace
+
 TimerunV2::Player *TimerunV2::setupPlayerData(const int clientNum, const std::string &runName,
                                               const std::string &playerName, const int currentTimeMs) const {
   auto *const player = _players[clientNum].get();
 
   if (!player) {
-    _logger->error("%s: failed to start run '%s' for client %d: timerun player data is not loaded yet "
-                   "or the client disconnected.",
-                   __func__, runName, clientNum);
-    Printer::chat(clientNum, "Your timerun could not be started because your timerun data is not loaded yet. "
-                             "Try again in a moment, or reconnect if this keeps happening.");
+    gclient_t *const client = g_entities[clientNum].client;
+
+    // start triggers fire every frame while the player is inside of them,
+    // and unlike the center prints of other start failures, these lines stack up
+    if (level.time > client->timerunLastStartFailPrintTime + START_FAIL_PRINT_INTERVAL) {
+      _logger->error("%s: failed to start run '%s' for client %d: timerun player data is not loaded yet "
+                     "or the client disconnected.",
+                     __func__, runName, clientNum);
+      Printer::chat(clientNum, "Your timerun could not be started because your timerun data is not loaded yet. "
+                               "Try again in a moment, or reconnect if this keeps happening.");
+      client->timerunLastStartFailPrintTime = level.time;
+    }
+
     return nullptr;
   }
 
