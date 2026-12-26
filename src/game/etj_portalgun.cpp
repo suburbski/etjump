@@ -229,6 +229,7 @@ void Portal::free(gentity_t *self) {
       // clear destination so prediction will not try to teleport
       VectorClear(owner->portalRed->s.origin2);
       VectorClear(owner->portalRed->s.angles2);
+      owner->portalRed->r.svFlags &= ~SVF_PORTAL;
     }
   } else {
     owner->portalRed = nullptr;
@@ -238,6 +239,7 @@ void Portal::free(gentity_t *self) {
       // clear destination so prediction will not try to teleport
       VectorClear(owner->portalBlue->s.origin2);
       VectorClear(owner->portalBlue->s.angles2);
+      owner->portalBlue->r.svFlags &= ~SVF_PORTAL;
     }
   }
 }
