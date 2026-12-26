@@ -2995,7 +2995,7 @@ static bool Noclip(gentity_t *ent, Arguments argv) {
     }
 
     if (!g_cheats.integer && other->client->sess.timerunActive) {
-      Printer::chat(other, "^3noclip: ^7cheats are disabled while timerun is active.");
+      Printer::chat(ent, "^3noclip: ^7cheats are disabled while timerun is active.");
       return false;
     }
 
@@ -3005,6 +3005,9 @@ static bool Noclip(gentity_t *ent, Arguments argv) {
     } else if (count < 0) {
       Printer::chat(other, "^3noclip: ^7you can use /noclip infinitely.");
       Printer::chat(ent, "^3noclip: ^7%s^7 can use /noclip infinitely.", other->client->pers.netname);
+    } else if (count == 0) {
+      Printer::chat(other, "^3noclip: ^7you can no longer use /noclip.");
+      Printer::chat(ent, "^3noclip: ^7%s^7 can no longer use /noclip.", other->client->pers.netname);
     } else {
       Printer::chat(other, "^3noclip: ^7you can use /noclip once.");
       Printer::chat(ent, "^3noclip: ^7%s^7 can use /noclip once.", other->client->pers.netname);
@@ -3148,7 +3151,7 @@ bool SetLevel(gentity_t *ent, Arguments argv) {
 
     int level = 0;
     if (!ToInt(argv->at(3), level)) {
-      Printer::chat(ent, "^3setlevel: ^7invalid level %s", argv->at(2));
+      Printer::chat(ent, "^3setlevel: ^7invalid level %s", argv->at(3));
       return false;
     }
 
