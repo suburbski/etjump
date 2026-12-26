@@ -408,6 +408,15 @@ void shutdown() {
   CG_Printf(S_COLOR_LTGREY GAME_NAME " " S_COLOR_GREEN GAME_VERSION_DATED " " S_COLOR_LTGREY GAME_BINARY_NAME
                                      " shutdown...\n");
 
+  if (cgame.demo.autoDemoRecorder) {
+    cgame.demo.autoDemoRecorder->shutdown();
+  }
+
+  // runs the pending tasks, such as saving an autodemo
+  if (cgame.utils.eventLoop) {
+    cgame.utils.eventLoop->shutdown();
+  }
+
   cgame = {};
 
   CG_Printf(S_COLOR_LTGREY GAME_NAME " " S_COLOR_GREEN GAME_VERSION " " S_COLOR_LTGREY GAME_BINARY_NAME
