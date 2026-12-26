@@ -31,19 +31,19 @@
 namespace ETJump::HideMe {
 // stored as clientNum + 1, so that zeroed entities read as having no creator
 inline void setCreator(entityState_t &es, const int32_t clientNum) {
-  es.effect3Time = clientNum + 1;
+  es.nextWeapon = clientNum + 1;
 }
 
 inline void copyCreator(entityState_t &dst, const entityState_t &src) {
-  dst.effect3Time = src.effect3Time;
+  dst.nextWeapon = src.nextWeapon;
 }
 
 inline void clearCreator(entityState_t &es) {
-  es.effect3Time = 0;
+  es.nextWeapon = 0;
 }
 
 // returns -1 if the entity has no creator
 inline int32_t creatorOf(const entityState_t &es) {
-  return es.effect3Time - 1;
+  return es.nextWeapon - 1;
 }
 } // namespace ETJump::HideMe

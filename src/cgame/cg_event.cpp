@@ -1485,29 +1485,14 @@ static int32_t adjustedEventNum(const entityState_t &es, const int32_t event) {
   return adjustedEvent;
 }
 
-// effect3Time holds unrelated data on other entity types and events
-// (e.g. EV_POPUPMESSAGE), so only check events that can carry a creator
-static bool hiddenCreatorEvent(const entityState_t *es, const int32_t event) {
+// nextWeapon is an actual weapon on players, so only check entities that can
+// carry a creator (exploded missiles are ET_GENERAL)
+static bool hiddenCreatorEvent(const entityState_t *es) {
   if (es->eType <= ET_EVENTS && es->eType != ET_MISSILE && es->eType != ET_GENERAL) {
     return false;
   }
 
-  switch (event) {
-    case EV_MISSILE_HIT:
-    case EV_MISSILE_MISS:
-    case EV_MISSILE_MISS_SMALL:
-    case EV_MISSILE_MISS_LARGE:
-    case EV_GRENADE_BOUNCE:
-    case EV_MORTAR_IMPACT:
-    case EV_MORTAR_MISS:
-    case EV_SHAKE:
-    case EV_GENERAL_SOUND:
-    case EV_GENERAL_SOUND_VOLUME:
-    case EV_GLOBAL_SOUND:
-      return hideMeCreatorCheck(es);
-    default:
-      return false;
-  }
+  return hideMeCreatorCheck(es);
 }
 } // namespace ETJump
 
@@ -1580,7 +1565,7 @@ void CG_EntityEvent(centity_t *cent, vec3_t position) {
     debugPrint();
   }
 
-  if (ETJump::hiddenCreatorEvent(es, event)) {
+  if (ETJump::hiddenCreatorEvent(es)) {
     return;
   }
 
