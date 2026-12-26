@@ -43,8 +43,11 @@ std::array<int32_t, MAX_TIMERUN_CHECKPOINTS> getActiveCheckpoints(const TimerunV
   std::array<int32_t, MAX_TIMERUN_CHECKPOINTS> checkpoints{};
   checkpoints.fill(TIMERUN_CHECKPOINT_NOT_SET);
 
-  if (player->overriddenCheckpoints.count(player->activeRunName)) {
-    checkpoints = player->overriddenCheckpoints.at(player->activeRunName);
+  // loaded checkpoints are stored by sanitized run name
+  const auto overridden = player->overriddenCheckpoints.find(StringUtils::sanitize(player->activeRunName, true));
+
+  if (overridden != player->overriddenCheckpoints.cend()) {
+    checkpoints = overridden->second;
   } else if (previousRecord) {
     checkpoints = toCheckpointsArray(previousRecord->checkpoints);
   } else {
