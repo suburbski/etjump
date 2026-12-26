@@ -936,12 +936,15 @@ TimerunV2::Player *TimerunV2::setupPlayerData(const int clientNum, const std::st
     return nullptr;
   }
 
+  // a savepos file can name a run that is not on the map
+  const int runIndex = indexForRunname(runName);
+
   player->running           = true;
   player->name              = playerName;
   player->startTime         = currentTimeMs;
   player->completionTime    = std::nullopt;
   player->activeRunName     = runName;
-  player->runHasCheckpoints = level.checkpointsCount[indexForRunname(runName)] != 0;
+  player->runHasCheckpoints = runIndex < level.timerunNamesCount && level.checkpointsCount[runIndex] != 0;
   player->checkpointTimes.fill(TIMERUN_CHECKPOINT_NOT_SET);
   player->checkpointIndicesHit.fill(false);
   player->bestPersonalSegments.fill(false);
