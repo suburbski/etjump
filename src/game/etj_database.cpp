@@ -207,15 +207,14 @@ bool Database::UserExists(std::string const &guid) {
 // }
 
 bool Database::UserInfo(gentity_t *ent, int id) {
-  auto user           = GetUserConst(id);
-  const int clientNum = ClientNum(ent);
+  auto user = GetUserConst(id);
 
   if (user == users_.end()) {
-    Printer::chat(clientNum, "^3userinfo: ^7no user found with id " + std::to_string(id));
+    Printer::chat(ent, "^3userinfo: ^7no user found with id " + std::to_string(id));
     return false;
   }
 
-  Printer::chat(clientNum, "^3userinfo: ^7check console for more information.");
+  Printer::chat(ent, "^3userinfo: ^7check console for more information.");
 
   std::string ip   = "N/A";
   gentity_t *other = ETJump::session->gentityFromId(id);
@@ -239,7 +238,7 @@ bool Database::UserInfo(gentity_t *ent, int id) {
                                         TimeStampToString(user->second->lastSeen), user->second->name,
                                         user->second->title, user->second->commands, user->second->greeting);
 
-  Printer::console(clientNum, msg);
+  Printer::console(ent, msg);
   return true;
 }
 

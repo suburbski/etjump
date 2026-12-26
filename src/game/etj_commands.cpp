@@ -3947,10 +3947,9 @@ bool Commands::ClientCommand(gentity_t *ent, const std::string &commandStr) {
 
 bool Commands::List(gentity_t *ent) {
   ConstAdminCommandIterator it = adminCommands_.begin(), end = adminCommands_.end();
-  const int clienNum = ClientNum(ent);
   std::string helpMsg;
 
-  Printer::chat(clienNum, "^3help: ^7check console for more information.");
+  Printer::chat(ent, "^3help: ^7check console for more information.");
 
   int i                 = 1;
   std::bitset<256> perm = ETJump::session->Permissions(ent);
@@ -3977,7 +3976,7 @@ bool Commands::List(gentity_t *ent) {
     helpMsg += "\n^7Use admin commands silently with ^3/!command\n";
   }
 
-  Printer::console(clienNum, helpMsg);
+  Printer::console(ent, helpMsg);
   return true;
 }
 
