@@ -99,8 +99,9 @@ int TimerunEntity::getOrSetTimerunIndex(const std::string &runName) {
 }
 
 void TimerunEntity::validateTimerunEntities() {
-  std::vector<std::string> timerunEntities{"target_startTimer", "trigger_startTimer", "target_stopTimer",
-                                           "trigger_stopTimer", "target_checkpoint",  "trigger_checkpoint"};
+  std::vector<std::string> timerunEntities{"target_startTimer", "trigger_startTimer", "trigger_startTimer_ext",
+                                           "target_stopTimer",  "trigger_stopTimer",  "trigger_stopTimer_ext",
+                                           "target_checkpoint", "trigger_checkpoint", "trigger_checkpoint_ext"};
 
   struct TimerunEntityValidationResult {
     bool hasStartTimer;
@@ -124,13 +125,16 @@ void TimerunEntity::validateTimerunEntities() {
     }
 
     if (StringUtils::iEqual(ent->classname, "target_startTimer") ||
-        StringUtils::iEqual(ent->classname, "trigger_startTimer")) {
+        StringUtils::iEqual(ent->classname, "trigger_startTimer") ||
+        StringUtils::iEqual(ent->classname, "trigger_startTimer_ext")) {
       validationResults[ent->runName].hasStartTimer = true;
     } else if (StringUtils::iEqual(ent->classname, "target_stopTimer") ||
-               StringUtils::iEqual(ent->classname, "trigger_stopTimer")) {
+               StringUtils::iEqual(ent->classname, "trigger_stopTimer") ||
+               StringUtils::iEqual(ent->classname, "trigger_stopTimer_ext")) {
       validationResults[ent->runName].hasStopTimer = true;
     } else if (StringUtils::iEqual(ent->classname, "target_checkpoint") ||
-               StringUtils::iEqual(ent->classname, "trigger_checkpoint")) {
+               StringUtils::iEqual(ent->classname, "trigger_checkpoint") ||
+               StringUtils::iEqual(ent->classname, "trigger_checkpoint_ext")) {
       validationResults[ent->runName].hasCheckpoints = true;
     }
   }
@@ -368,7 +372,7 @@ void TargetCheckpoint::spawn(gentity_t *self) {
   setTimerunIndex(self);
 
   setCheckpointIndex(self);
-  self->use             = [](gentity_t *self, [[maybe_unused]] gentity_t *other, gentity_t *activator) {
+  self->use = [](gentity_t *self, [[maybe_unused]] gentity_t *other, gentity_t *activator) {
     use(self, activator);
   };
 }
@@ -382,7 +386,7 @@ void TriggerCheckpoint::spawn(gentity_t *self) {
   setTimerunIndex(self);
 
   setCheckpointIndex(self);
-  self->use             = [](gentity_t *self, [[maybe_unused]] gentity_t *other, gentity_t *activator) {
+  self->use = [](gentity_t *self, [[maybe_unused]] gentity_t *other, gentity_t *activator) {
     use(self, activator);
   };
   self->touch = [](gentity_t *self, gentity_t *other, [[maybe_unused]] trace_t *t) {
@@ -408,7 +412,7 @@ void TriggerCheckpointExt::spawn(gentity_t *self) {
   }
 
   setCheckpointIndex(self);
-  self->use             = [](gentity_t *self, [[maybe_unused]] gentity_t *other, gentity_t *activator) {
+  self->use = [](gentity_t *self, [[maybe_unused]] gentity_t *other, gentity_t *activator) {
     use(self, activator);
   };
   self->touch = [](gentity_t *self, gentity_t *other, [[maybe_unused]] trace_t *t) {
