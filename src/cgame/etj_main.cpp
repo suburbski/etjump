@@ -237,7 +237,7 @@ static void initPlatform() {
       trap_SendClientCommand(command.c_str());
     },
     [](const std::string &message) {
-      CG_Printf(message.c_str());
+      CG_Printf("%s", message.c_str());
     },
     [] {
       return OperatingSystem::getHwid();

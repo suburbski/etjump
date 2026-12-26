@@ -42,7 +42,7 @@ ProgressionTrackers::~ProgressionTrackers() {}
 void ProgressionTrackers::printParserErrors(const std::vector<std::string> &errors, const std::string &text) {
   auto buffer  = "Tracker parse error on line: " + text + "\n";
   buffer      += StringUtils::join(errors, "\n");
-  G_Error(buffer.c_str());
+  G_Error("%s", buffer.c_str());
 }
 
 void ProgressionTrackers::updateTracker(std::vector<ProgressionTrackerParser::IndexValuePair> pairs,

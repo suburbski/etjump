@@ -43,7 +43,7 @@ void parseMaplist() {
 
 void parseNumCustomvotes() {
   if (trap_Argc() < 2) {
-    Com_Printf(va(S_COLOR_YELLOW "%s: unable to parse customvote count: no arguments given.\n", __func__));
+    Com_Printf(S_COLOR_YELLOW "%s: unable to parse customvote count: no arguments given.\n", __func__);
     return;
   }
 
@@ -58,9 +58,9 @@ void parseCustomvote() {
   const int numArgs            = trap_Argc();
 
   if (numArgs < minArgs) {
-    Com_Printf(va(S_COLOR_YELLOW "%s: unable to parse customvote: malformed "
-                                 "command - too few arguments (%i < %i).\n",
-                  __func__, numArgs, minArgs));
+    Com_Printf(S_COLOR_YELLOW "%s: unable to parse customvote: malformed "
+                              "command - too few arguments (%i < %i).\n",
+               __func__, numArgs, minArgs);
     return;
   }
 

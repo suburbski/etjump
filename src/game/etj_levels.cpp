@@ -225,7 +225,7 @@ void Levels::PrintLevels() {
     level += std::to_string(it->get()->level) + "\n" + it->get()->name + "\n" + it->get()->commands + "\n" +
              it->get()->greeting + "\n";
 
-    G_LogPrintf(level.c_str());
+    G_LogPrintf("%s", level.c_str());
 
     level = "";
   }
