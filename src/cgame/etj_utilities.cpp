@@ -117,7 +117,8 @@ bool isValidClientNum(const int clientNum) {
 }
 
 bool isPlaying(const int clientNum) {
-  return (cgs.clientinfo[clientNum].team == TEAM_ALLIES || cgs.clientinfo[clientNum].team == TEAM_AXIS);
+  return isValidClientNum(clientNum) &&
+         (cgs.clientinfo[clientNum].team == TEAM_ALLIES || cgs.clientinfo[clientNum].team == TEAM_AXIS);
 }
 
 int getSvFps() {
