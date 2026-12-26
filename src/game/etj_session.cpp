@@ -107,22 +107,30 @@ std::string Session::Guid(const gentity_t *ent) const {
   return clients_[ClientNum(ent)].guid;
 }
 
-void Session::ReadSessionData(int clientNum) {
+bool Session::ReadSessionData(int clientNum) {
   G_DPrintf("Session::ReadSessionData called for %d\n", clientNum);
 
   char sessionData[MAX_CVAR_VALUE_STRING] = "\0";
 
   trap_Cvar_VariableStringBuffer(va("etjumpsession%i", clientNum), sessionData, sizeof(sessionData));
 
-  char guidBuf[MAX_CVAR_VALUE_STRING]          = "\0";
-  char hwidBuf[MAX_CVAR_VALUE_STRING]          = "\0";
-  char sessStartTimeBuf[MAX_CVAR_VALUE_STRING] = "\0";
+  // the guid and hwid are empty if the client had not authenticated yet,
+  // so the fields can't be read with 'sscanf', which skips repeated spaces
+  const std::string data = sessionData;
+  const size_t guidEnd   = data.find(' ');
+  const size_t hwidEnd   = guidEnd == std::string::npos ? std::string::npos : data.find(' ', guidEnd + 1);
 
-  sscanf(sessionData, "%s %s %s", guidBuf, hwidBuf, sessStartTimeBuf);
+  if (hwidEnd == std::string::npos) {
+    return false;
+  }
 
-  clients_[clientNum].guid             = guidBuf;
-  clients_[clientNum].hwid             = hwidBuf;
-  clients_[clientNum].sessionStartTime = Q_atoi(sessStartTimeBuf);
+  clients_[clientNum].guid             = data.substr(0, guidEnd);
+  clients_[clientNum].hwid             = data.substr(guidEnd + 1, hwidEnd - guidEnd - 1);
+  clients_[clientNum].sessionStartTime = Q_atoi(data.c_str() + hwidEnd + 1);
+
+  if (clients_[clientNum].guid.empty()) {
+    return false;
+  }
 
   GetUserAndLevelData(clientNum);
 
@@ -131,6 +139,8 @@ void Session::ReadSessionData(int clientNum) {
   } else if (!clients_[clientNum].level) {
     G_Error("client %d has no level.\n", clientNum);
   }
+
+  return true;
 }
 
 void Session::OnGuidReceived(gentity_t *ent) {

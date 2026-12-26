@@ -149,9 +149,13 @@ void OnClientConnect(int clientNum, qboolean firstTime, qboolean isBot) {
     G_DPrintf("Requesting guid from %d\n", clientNum);
 
     trap_SendServerCommand(clientNum, ETJump::Constants::Authentication::GUID_REQUEST.c_str());
-  } else {
-    ETJump::session->ReadSessionData(clientNum);
+  } else if (ETJump::session->ReadSessionData(clientNum)) {
     game.timerunV2->clientConnect(clientNum, ETJump::session->GetId(clientNum));
+  } else {
+    // the request sent on the previous map never reached the client
+    G_DPrintf("Requesting guid from %d\n", clientNum);
+
+    trap_SendServerCommand(clientNum, ETJump::Constants::Authentication::GUID_REQUEST.c_str());
   }
 
   if (ETJump::session->IsIpBanned(clientNum)) {
